@@ -1,0 +1,85 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+
+-- อ้างอิง UI
+local screenGui = script.Parent
+local mainFrame = screenGui:WaitForChild("Frame")           -- หน้าต่างเมนู
+local toggleButton = mainFrame:WaitForChild("TextButton")   -- ปุ่มกดเปิด/ปิด ESP ในเมนู
+
+-- สถานะการเปิด/ปิด ESP
+local espEnabled = false
+
+-- ฟังก์ชันใส่/จัดการ Highlight ตัวละคร
+local function updatePlayerHighlight(player)
+	if player == LocalPlayer or not player.Character then return end
+	
+	local character = player.Character
+	local highlight = character:FindFirstChild("PlayerHighlight")
+	
+	if espEnabled then
+		-- ถ้าเปิดใช้งาน และยังไม่มี Highlight ให้สร้างขึ้นมา
+		if not highlight then
+			highlight = Instance.new("Highlight")
+			highlight.Name = "PlayerHighlight"
+			highlight.FillColor = Color3.fromRGB(255, 0, 0)        -- สีมองเห็น (สีแดง)
+			highlight.OutlineColor = Color3.fromRGB(255, 255, 255) -- สีขอบ (สีขาว)
+			highlight.FillTransparency = 0.5
+			highlight.OutlineTransparency = 0
+			highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop -- ทะลุกำแพง
+			highlight.Parent = character
+		end
+		highlight.Enabled = true
+	else
+		-- ถ้าปิดใช้งาน ให้ซ่อน Highlight
+		if highlight then
+			highlight.Enabled = false
+		end
+	end
+end
+
+-- ฟังก์ชันอัปเดตผู้เล่นทุกคนในเซิร์ฟเวอร์
+local function refreshAllPlayers()
+	for _, player in ipairs(Players:GetPlayers()) do
+		updatePlayerHighlight(player)
+	end
+end
+
+-- 1. เมื่อคลิกปุ่มในเมนู (เปิด / ปิด การมองเห็นผู้เล่น)
+toggleButton.MouseButton1Click:Connect(function()
+	espEnabled = not espEnabled
+	
+	if espEnabled then
+		toggleButton.Text = "มองเห็นผู้เล่น: [เปิด]"
+		toggleButton.BackgroundColor3 = Color3.fromRGB(46, 204, 113) -- สีเขียว
+	else
+		toggleButton.Text = "มองเห็นผู้เล่น: [ปิด]"
+		toggleButton.BackgroundColor3 = Color3.fromRGB(231, 76, 60)   -- สีแดง
+	end
+	
+	refreshAllPlayers()
+end)
+
+-- ตรวจจับเมื่อมีผู้เล่นเกิดใหม่
+Players.PlayerAdded:Connect(function(player)
+	player.CharacterAdded:Connect(function()
+		task.wait(0.5)
+		updatePlayerHighlight(player)
+	end)
+end)
+
+-- 2. กดปุ่มคีย์บอร์ดเพื่อ เปิด/ปิด "หน้าต่างเมนู" (กดปุ่ม M 1 ครั้ง)
+local TOGGLE_MENU_KEY = Enum.KeyCode.M
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed then return end -- ป้องกันทำงานขณะพิมพ์แชต
+	
+	if input.KeyCode == TOGGLE_MENU_KEY then
+		mainFrame.Visible = not mainFrame.Visible
+	end
+end)
+StarterGui
+ └── ScreenGui
+      ├── Frame (หน้าต่างเมนู)
+      │    └── TextButton (ปุ่มกดในเมนู)
+      └── LocalScript (วางโค้ดด้านบนไว้ที่นี่)
