@@ -1,0 +1,18 @@
+local UserInputService = game:GetService("UserInputService")
+
+-- อ้างอิง ScreenGui และ Frame (หน้าต่างเมนู)
+local screenGui = script.Parent
+local menuFrame = screenGui:WaitForChild("Frame") -- **หมายเหตุ:** เปลี่ยน "Frame" เป็นชื่อ Frame เมนูของคุณ
+
+-- กำหนดปุ่มกดสำหรับเปิด/ปิดเมนู (กดปุ่ม E เพียง 1 ครั้ง)
+local TOGGLE_KEY = Enum.KeyCode.E
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	-- ป้องกันการทำงานขณะที่ผู้เล่นกำลังพิมพ์แชต หรือกดปุ่มเกี่ยวกับระบบอื่นๆ
+	if gameProcessed then return end
+	
+	-- เมื่อกดปุ่มที่กำหนดไว้
+	if input.KeyCode == TOGGLE_KEY then
+		menuFrame.Visible = not menuFrame.Visible
+	end
+end)
